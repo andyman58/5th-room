@@ -20,5 +20,14 @@ describe("5th Room GardenStudio static application", () => {
     expect(gardenObjectLibrary.every((item) => item.image.startsWith("./garden-objects/"))).toBe(
       true,
     );
+
+    expect(screen.getByText("© 5th Room Garden Design Studio")).toBeInTheDocument();
+    const reportLink = screen.getByRole("link", { name: "Report an Issue" });
+    expect(reportLink).toHaveAttribute(
+      "href",
+      "https://docs.google.com/forms/d/e/1FAIpQLSc1z4cBP0m-valVNtBDyU4k_Fee3FjCcgJoOq8AwlTzBJLEuA/viewform?usp=publish-editor",
+    );
+    expect(reportLink).toHaveAttribute("target", "_blank");
+    expect(reportLink).toHaveAttribute("rel", "noopener noreferrer");
   });
 });

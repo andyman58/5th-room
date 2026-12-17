@@ -1389,14 +1389,36 @@ export function GardenStudio() {
         <footer
           style={{
             textAlign: "center",
-            padding: 25,
-            color: "#718071",
+            padding: "24px 20px",
+            background: "#f7f6ef",
+            borderTop: "1px solid #e5e8dc",
+            color: "#5f6e5f",
             fontSize: 13,
+            lineHeight: 1.6,
           }}
         >
-          © 5th Room · Garden Design Studio
-          <br />
-          Your vision. Your garden. Your transformation.
+          <div>
+            <span>© 5th Room Garden Design Studio</span>
+            <span aria-hidden="true" style={{ margin: "0 8px", color: "#9aaf9a" }}>
+              ·
+            </span>
+            <a
+              href="https://docs.google.com/forms/d/e/1FAIpQLSc1z4cBP0m-valVNtBDyU4k_Fee3FjCcgJoOq8AwlTzBJLEuA/viewform?usp=publish-editor"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: "#1e3a29",
+                fontWeight: 600,
+                textDecoration: "underline",
+                textUnderlineOffset: 3,
+              }}
+            >
+              Report an Issue
+            </a>
+          </div>
+          <div style={{ marginTop: 4, color: "#718071" }}>
+            Your vision. Your garden. Your transformation.
+          </div>
         </footer>
       </div>
     </div>
