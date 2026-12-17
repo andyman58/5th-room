@@ -1,0 +1,86 @@
+[
+  {
+    "capability": "code",
+    "source": "Vite + React single-page app (src/App.tsx, src/gardenLibrary.ts)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "assets",
+    "source": "public/garden-objects (24 webp cut-outs + missing.svg)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "schema",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "records",
+    "source": "none detected (all state is in-browser)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "auth identities",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "authorization",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "garden photo is held in the browser only (object URL)",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "external providers",
+    "source": "Geoapify reverse geocoding called from the browser with VITE_GEOAPIFY_API_KEY",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "confirm \"Use my current location\" names the town on a real device (cannot be exercised in the sandbox)"
+  },
+  {
+    "capability": "public endpoints / callbacks / webhooks / schedules",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "secrets",
+    "source": "VITE_GEOAPIFY_API_KEY (browser-exposed key)",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "confirm \"Use my current location\" names the town on a real device (cannot be exercised in the sandbox)"
+  },
+  {
+    "capability": "cutover",
+    "source": "none (no external callers)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": null
+  },
+  {
+    "capability": "verification",
+    "source": "preview",
+    "outcome": "verify",
+    "status": "verified",
+    "next_action": null
+  }
+]
