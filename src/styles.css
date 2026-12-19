@@ -369,3 +369,21 @@
     max-height: 28vw;
   }
 }
+
+@keyframes garden-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.garden-update-spinner {
+  animation: garden-spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.garden-update-results-btn {
+  transition:
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    opacity 0.2s ease;
+}

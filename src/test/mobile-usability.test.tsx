@@ -142,3 +142,42 @@ describe("Saved designs local notice and download button", () => {
     });
   });
 });
+
+describe("Update Results button visual feedback", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("shows disabled Updating... state, then Results Updated for 2 seconds, then resets", () => {
+    vi.useFakeTimers();
+    render(<GardenStudio />);
+
+    const button = screen.getByRole("button", { name: "Update Results" });
+    expect(button).toBeEnabled();
+
+    fireEvent.click(button);
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveTextContent("Updating...");
+
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+
+    expect(button).toHaveAttribute("aria-busy", "false");
+    expect(button).toHaveTextContent("Results Updated");
+
+    act(() => {
+      vi.advanceTimersByTime(1999);
+    });
+    expect(button).toHaveTextContent("Results Updated");
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(button).toBeEnabled();
+    expect(button).toHaveTextContent("Update Results");
+  });
+});

@@ -115,9 +115,12 @@ export function GardenStudio() {
   const [designProgress, setDesignProgress] = useState("");
   const [savedDesigns, setSavedDesigns] = useState<SavedGardenDesign[]>([]);
   const [presetsLoaded, setPresetsLoaded] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<"idle" | "updating" | "updated">("idle");
 
   const editorRef = useRef<HTMLElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const updateTimerRef = useRef<number | null>(null);
+  const updateResetTimerRef = useRef<number | null>(null);
 
   const editorImage = aiDesign && !showOriginal ? aiDesign.image : photo;
 
@@ -138,6 +141,12 @@ export function GardenStudio() {
       active = false;
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
+      }
+      if (updateTimerRef.current !== null) {
+        window.clearTimeout(updateTimerRef.current);
+      }
+      if (updateResetTimerRef.current !== null) {
+        window.clearTimeout(updateResetTimerRef.current);
       }
     };
   }, []);
@@ -347,6 +356,38 @@ export function GardenStudio() {
   async function handleClearSavedDesigns() {
     await clearSavedDesigns();
     setSavedDesigns([]);
+  }
+
+  function handleUpdateResults() {
+    if (updateStatus === "updating") return;
+
+    if (updateTimerRef.current !== null) {
+      window.clearTimeout(updateTimerRef.current);
+      updateTimerRef.current = null;
+    }
+    if (updateResetTimerRef.current !== null) {
+      window.clearTimeout(updateResetTimerRef.current);
+      updateResetTimerRef.current = null;
+    }
+
+    setUpdateStatus("updating");
+    saveStudioPresets({
+      selectedStyle,
+      location,
+      gardenObjects,
+    });
+    setMessageIsError(false);
+    setMessage("Your revised garden layout has been saved locally in this browser.");
+
+    updateTimerRef.current = window.setTimeout(() => {
+      updateTimerRef.current = null;
+      setUpdateStatus("updated");
+
+      updateResetTimerRef.current = window.setTimeout(() => {
+        updateResetTimerRef.current = null;
+        setUpdateStatus("idle");
+      }, 2000);
+    }, 450);
   }
 
   function handleLocation() {
@@ -1364,29 +1405,75 @@ export function GardenStudio() {
               <div style={{ textAlign: "center", marginTop: 20 }}>
                 <button
                   type="button"
-                  onClick={() => {
-                    saveStudioPresets({
-                      selectedStyle,
-                      location,
-                      gardenObjects,
-                    });
-                    setMessageIsError(false);
-                    setMessage(
-                      "Your revised garden layout has been saved locally in this browser.",
-                    );
-                  }}
+                  className="garden-update-results-btn"
+                  disabled={updateStatus === "updating"}
+                  aria-busy={updateStatus === "updating"}
+                  aria-live="polite"
+                  onClick={handleUpdateResults}
                   style={{
-                    backgroundColor: "#557d45",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    minWidth: 215,
+                    minHeight: 50,
+                    whiteSpace: "nowrap",
+                    backgroundColor:
+                      updateStatus === "updated"
+                        ? "#14331f"
+                        : updateStatus === "updating"
+                          ? "#476b39"
+                          : "#557d45",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: 10,
                     padding: "13px 26px",
-                    cursor: "pointer",
+                    cursor: updateStatus === "updating" ? "wait" : "pointer",
                     fontWeight: 700,
                     fontSize: 16,
+                    opacity: updateStatus === "updating" ? 0.9 : 1,
+                    boxShadow:
+                      updateStatus === "updated" ? "0 0 0 3px rgba(85, 125, 69, 0.28)" : "none",
                   }}
                 >
-                  Update Results
+                  {updateStatus === "updating" ? (
+                    <>
+                      <svg
+                        className="garden-update-spinner"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" opacity="0.28" />
+                        <path d="M21 12a9 9 0 0 0-9-9" />
+                      </svg>
+                      Updating...
+                    </>
+                  ) : updateStatus === "updated" ? (
+                    <>
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      Results Updated
+                    </>
+                  ) : (
+                    "Update Results"
+                  )}
                 </button>
               </div>
               Drag the objects to your preferred positions.
