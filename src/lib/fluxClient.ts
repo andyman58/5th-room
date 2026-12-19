@@ -3,6 +3,7 @@ import { buildGardenPrompt, type GardenStyleName } from "./gardenDesign";
 export const GRADIO_CLIENT_CDN_URL =
   "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 export const FLUX_KONTEXT_SPACE = "black-forest-labs/FLUX.1-Kontext-dev";
+export const FLUX_GUIDANCE_SCALE = 2.0;
 export const QUEUE_BUSY_MESSAGE = "Queue is busy, please try again in a moment";
 
 interface GradioFileOutput {
@@ -131,7 +132,7 @@ export async function generateGardenDesignInBrowser(input: {
       prompt,
       seed: 0,
       randomize_seed: true,
-      guidance_scale: 2.5,
+      guidance_scale: FLUX_GUIDANCE_SCALE,
       steps: 20,
     });
   } catch (error) {

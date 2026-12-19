@@ -83,17 +83,28 @@ export function cleanLocation(location: string): string {
     .slice(0, 80);
 }
 
-export function buildGardenPrompt(style: GardenStyleName, location: string): string {
-  const safeLocation = cleanLocation(location) || "a temperate climate";
-  return [
-    "Transform this real garden photograph into a professionally landscaped",
-    `${style} garden suited to ${safeLocation}.`,
-    "Keep the exact camera angle, perspective, house walls, windows, doors,",
-    "sheds, fences, boundary walls, sky, and lighting unchanged.",
-    `Redesign only the lawn, borders, planting, paths, and patio: ${STYLE_BRIEFS[style]}`,
-    "Keep plants, furniture, and paths at realistic scale with natural shadows",
-    "and photorealistic daylight colours. No text, labels, or watermarks.",
-  ].join(" ");
+export function buildGardenPrompt(
+  style: GardenStyleName,
+  location: string,
+  customPrompt?: string,
+): string {
+  const safeLocation = cleanLocation(location);
+  const selectedStyle = customPrompt?.trim()
+    ? `${style} garden (${customPrompt.trim()})`
+    : `${style} garden`;
+
+  const parts = [
+    `Edit only the garden area of this exact photograph to create a ${selectedStyle}.`,
+    "Strictly preserve the exact house building, brickwork, windows, doors, roof, boundary fences, brick walls, sheds, and exact camera perspective without altering or moving any structures.",
+    "Photorealistic UK architectural garden photography, natural daylight.",
+    `Update only the garden planting, lawn, and hardscaping: ${STYLE_BRIEFS[style]}`,
+  ];
+
+  if (safeLocation) {
+    parts.push(`Use plants suited to ${safeLocation}.`);
+  }
+
+  return parts.join(" ");
 }
 
 /**

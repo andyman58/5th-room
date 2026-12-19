@@ -6,7 +6,7 @@ import {
   designSizeFor,
   isValidDesignSize,
 } from "@/lib/gardenDesign";
-import { isQueueOrRateLimitError } from "@/lib/fluxClient";
+import { FLUX_GUIDANCE_SCALE, isQueueOrRateLimitError } from "@/lib/fluxClient";
 
 describe("Browser-side 1024px image resizing", () => {
   it("scales a 4:3 phone photograph down to 1024px on the long edge", () => {
@@ -29,11 +29,30 @@ describe("Browser-side 1024px image resizing", () => {
 });
 
 describe("Garden prompt & ZeroGPU queue handling", () => {
-  it("builds a prompt preserving structures and targeting the selected style and location", () => {
+  it("wraps style presets with strict structural-lock preservation instructions", () => {
     const prompt = buildGardenPrompt("English Cottage", "Bristol, UK");
-    expect(prompt).toContain("English Cottage");
+    expect(prompt).toContain(
+      "Edit only the garden area of this exact photograph to create a English Cottage garden.",
+    );
+    expect(prompt).toContain(
+      "Strictly preserve the exact house building, brickwork, windows, doors, roof, boundary fences, brick walls, sheds, and exact camera perspective without altering or moving any structures.",
+    );
+    expect(prompt).toContain(
+      "Photorealistic UK architectural garden photography, natural daylight.",
+    );
     expect(prompt).toContain("Bristol, UK");
-    expect(prompt).toContain("camera angle");
+  });
+
+  it("wraps custom prompts inside the structural-lock prompt wrapper", () => {
+    const prompt = buildGardenPrompt("Modern Minimalist", "Leeds, UK", "with a cedar pergola");
+    expect(prompt).toContain(
+      "Edit only the garden area of this exact photograph to create a Modern Minimalist garden (with a cedar pergola).",
+    );
+    expect(prompt).toContain("Strictly preserve the exact house building");
+  });
+
+  it("sets FLUX.1-Kontext-dev guidance_scale to 2.0", () => {
+    expect(FLUX_GUIDANCE_SCALE).toBe(2.0);
   });
 
   it("detects Hugging Face queue and rate-limit errors", () => {
