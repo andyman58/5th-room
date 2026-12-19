@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GardenStudio } from "@/components/GardenStudio";
 import { MobileOrientationBanner } from "@/components/MobileOrientationBanner";
 
 function setViewport(width: number, height: number) {
@@ -57,5 +58,47 @@ describe("MobileOrientationBanner", () => {
     expect(
       screen.queryByText("Rotate phone sideways for a larger garden view"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("Garden photo upload and camera capture controls", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows Upload Photo without capture and Take Photo with environment capture before upload", () => {
+    render(<GardenStudio />);
+
+    const uploadInput = screen.getByLabelText("Upload Photo");
+    const takePhotoInput = screen.getByLabelText("Take Photo");
+
+    expect(uploadInput).toHaveAttribute("accept", "image/*");
+    expect(uploadInput).not.toHaveAttribute("capture");
+
+    expect(takePhotoInput).toHaveAttribute("accept", "image/*");
+    expect(takePhotoInput).toHaveAttribute("capture", "environment");
+  });
+
+  it("keeps Change Photo and Take Photo visible after a photo is uploaded", async () => {
+    const createObjectUrlSpy = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:mock-garden-photo");
+
+    render(<GardenStudio />);
+
+    const file = new File(["fake-image"], "garden.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Upload Photo"), { target: { files: [file] } });
+
+    expect(createObjectUrlSpy).toHaveBeenCalledWith(file);
+    expect(await screen.findByAltText("Your uploaded garden")).toBeInTheDocument();
+
+    const changePhotoInput = screen.getByLabelText("Change Photo");
+    const takePhotoInput = screen.getByLabelText("Take Photo");
+
+    expect(changePhotoInput).toHaveAttribute("accept", "image/*");
+    expect(changePhotoInput).not.toHaveAttribute("capture");
+
+    expect(takePhotoInput).toHaveAttribute("accept", "image/*");
+    expect(takePhotoInput).toHaveAttribute("capture", "environment");
   });
 });

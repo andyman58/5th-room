@@ -500,57 +500,96 @@ export function GardenStudio() {
           <PWAInstallButton />
         </header>
 
-        <main style={{ maxWidth: 1100, margin: "auto", padding: "28px 20px 45px" }}>
+        <main className="garden-studio-main">
           <OfflineIndicator />
           <section
+            className="garden-card-section"
             style={{
               background: "#fff",
-              borderRadius: 18,
-              padding: 28,
               boxShadow: "0 5px 25px #29433110",
               marginBottom: 30,
             }}
           >
-            <h2 style={{ marginTop: 0 }}>01. Show us your garden</h2>
-            <p style={{ color: "#778477" }}>Upload an existing photograph or take a new one.</p>
-
             {photo ? (
               <div style={{ textAlign: "center" }}>
-                <img
-                  src={photo}
-                  alt="Your uploaded garden"
-                  style={{
-                    width: "100%",
-                    maxHeight: 380,
-                    objectFit: "contain",
-                    borderRadius: 12,
-                    background: "#f7f6ef",
-                  }}
-                />
-                <p style={{ color: "#54744e", fontWeight: 600 }}>
+                <h2 style={{ marginTop: 0, marginBottom: 16 }}>01. Show us your garden</h2>
+                <img src={photo} alt="Your uploaded garden" className="garden-photo-preview-img" />
+                <p style={{ color: "#54744e", fontWeight: 600, marginTop: 12 }}>
                   ✓ Your garden photograph is ready
                 </p>
 
-                <label
+                <div
                   style={{
-                    display: "inline-block",
-                    background: "#edf3e9",
-                    color: "#294331",
-                    padding: "12px 22px",
-                    borderRadius: 25,
-                    cursor: "pointer",
-                    fontWeight: 600,
-                    marginTop: 8,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "center",
+                    gap: 12,
+                    marginTop: 12,
                   }}
                 >
-                  Change photograph
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhoto}
-                    style={{ display: "none" }}
-                  />
-                </label>
+                  <label
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      background: "#edf3e9",
+                      color: "#294331",
+                      border: "1px solid #cbd8c5",
+                      padding: "12px 22px",
+                      borderRadius: 25,
+                      cursor: "pointer",
+                      fontWeight: 600,
+                    }}
+                  >
+                    Change Photo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhoto}
+                      style={{ display: "none" }}
+                    />
+                  </label>
+
+                  <label
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      background: "#14331f",
+                      color: "#ffffff",
+                      border: "1px solid #14331f",
+                      padding: "12px 22px",
+                      borderRadius: 25,
+                      cursor: "pointer",
+                      fontWeight: 600,
+                    }}
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                    Take Photo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhoto}
+                      style={{ display: "none" }}
+                    />
+                  </label>
+                </div>
               </div>
             ) : (
               <div
@@ -562,12 +601,7 @@ export function GardenStudio() {
                   background: "#fafbf7",
                 }}
               >
-                <div style={{ fontSize: 45 }}>🌳</div>
-                <strong>Let&apos;s see your garden!</strong>
-                <p style={{ color: "#778477" }}>
-                  Choose how you would like to add your photograph.
-                </p>
-
+                <h2 style={{ marginTop: 0, marginBottom: 0 }}>01. Show us your garden</h2>
                 <div
                   style={{
                     display: "flex",
@@ -579,15 +613,20 @@ export function GardenStudio() {
                 >
                   <label
                     style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
                       background: "#294331",
                       color: "#fff",
+                      border: "1px solid #294331",
                       padding: "14px 22px",
                       borderRadius: 30,
                       cursor: "pointer",
                       fontWeight: 600,
                     }}
                   >
-                    📁 Upload a photograph
+                    Upload Photo
                     <input
                       type="file"
                       accept="image/*"
@@ -598,15 +637,34 @@ export function GardenStudio() {
 
                   <label
                     style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
                       background: "#edf3e9",
-                      color: "#294331",
+                      color: "#14331f",
+                      border: "1px solid #b9c9b4",
                       padding: "14px 22px",
                       borderRadius: 30,
                       cursor: "pointer",
                       fontWeight: 600,
                     }}
                   >
-                    📷 Take a photograph
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                    Take Photo
                     <input
                       type="file"
                       accept="image/*"
@@ -630,7 +688,6 @@ export function GardenStudio() {
             }}
           >
             <h2 style={{ marginTop: 0 }}>02. Choose your garden style</h2>
-            <p style={{ color: "#778477" }}>What sort of garden would you love?</p>
             <div
               style={{
                 display: "grid",
@@ -729,10 +786,9 @@ export function GardenStudio() {
 
           <section
             ref={editorRef}
+            className="garden-card-section"
             style={{
               background: "#ffffff",
-              borderRadius: 18,
-              padding: 28,
               marginBottom: 30,
               boxShadow: "0 5px 25px #29433110",
             }}
@@ -813,17 +869,10 @@ export function GardenStudio() {
               </p>
             ) : (
               <div
+                className="garden-editor-workspace"
                 onPointerMove={handleGardenPointerMove}
                 onPointerUp={handleGardenPointerUp}
                 onPointerCancel={handleGardenPointerUp}
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  maxWidth: 750,
-                  margin: "20px auto",
-                  touchAction: "none",
-                  userSelect: "none",
-                }}
               >
                 <img
                   src={editorImage}
@@ -831,11 +880,7 @@ export function GardenStudio() {
                     aiDesign && !showOriginal ? "Your AI garden design" : "Garden editing workspace"
                   }
                   draggable={false}
-                  style={{
-                    width: "100%",
-                    display: "block",
-                    borderRadius: 12,
-                  }}
+                  className="garden-editor-image"
                 />
 
                 {gardenObjects.map((object) => (
