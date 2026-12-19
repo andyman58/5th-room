@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MobileOrientationBanner } from "@/components/MobileOrientationBanner";
 import { OfflineIndicator, PWAInstallButton } from "@/components/PWAInstallButton";
 import { generateGardenDesignInBrowser } from "@/lib/fluxClient";
 import { resizeGardenPhoto, type GardenStyleName } from "@/lib/gardenDesign";
@@ -447,6 +448,7 @@ export function GardenStudio() {
 
   return (
     <div className="garden-studio-frame">
+      <MobileOrientationBanner />
       <div
         className="garden-studio"
         style={{
@@ -1227,7 +1229,7 @@ export function GardenStudio() {
                             ),
                           );
                         }}
-                        style={{ width: "100%", cursor: "pointer" }}
+                        className="garden-range-slider"
                       />
 
                       <label
@@ -1250,7 +1252,7 @@ export function GardenStudio() {
                             ),
                           );
                         }}
-                        style={{ width: "100%", cursor: "pointer" }}
+                        className="garden-range-slider"
                       />
                     </div>
                   </div>
