@@ -7,7 +7,14 @@ import {
   designSizeFor,
   isValidDesignSize,
 } from "@/lib/gardenDesign";
-import { FLUX_GUIDANCE_SCALE, isQueueOrRateLimitError } from "@/lib/fluxClient";
+import {
+  FLUX_GUIDANCE_SCALE,
+  HighDemandError,
+  MAX_QUEUE_RETRIES,
+  QUEUE_BUSY_MESSAGE,
+  QUEUE_RETRY_DELAY_MS,
+  isQueueOrRateLimitError,
+} from "@/lib/fluxClient";
 
 describe("Browser-side 1024px image resizing", () => {
   it("scales a 4:3 phone photograph down to 1024px on the long edge", () => {
@@ -30,18 +37,17 @@ describe("Browser-side 1024px image resizing", () => {
 });
 
 describe("Garden prompt & ZeroGPU queue handling", () => {
-  it("uses the strict close-up framing and surface-only preservation template", () => {
+  it("wraps style and custom prompt inside the strict structural-lock instruction at start and end", () => {
     const prompt = buildGardenPrompt("Mediterranean", "Bristol, UK");
-    expect(prompt).toContain(
-      "Strictly keep the exact same close-up camera framing, zoom level, and crop as the original photo—do not zoom out, pull back, or add sky, roofs, or upper building structures.",
-    );
-    expect(prompt).toContain(
-      "Keep the exact red-brick conservatory walls, white uPVC windows/doors, dark wooden fence, and concrete gravel board completely unchanged in their exact pixel positions.",
-    );
-    expect(prompt).toContain(
-      "Only transform the ground surfaces (lawn, soil/bark beds, and patio slabs) into Mediterranean garden featuring terracotta planters with lavender and herbs, warm sandstone paving, golden gravel, rosemary, santolina, agapanthus, and compact Mediterranean shrubs, adding appropriately scaled plants, planters, and paving textures that fit naturally within the existing frame.",
-    );
+    const expectedStart =
+      "EDIT ONLY THE GROUND, LAWN, AND PLANTS OF THIS EXACT PHOTOGRAPH. Keep the exact house walls, windows, doors, roof, fences, camera angle, zoom level, and framing 100% identical to the input photo—do not zoom out, move walls, or add sky. Apply Mediterranean garden featuring terracotta planters with lavender and herbs, warm sandstone paving, golden gravel, rosemary, santolina, agapanthus, and compact Mediterranean shrubs only to the garden beds, lawn, and patio surfaces within the existing frame.";
+    expect(prompt.startsWith(expectedStart)).toBe(true);
     expect(prompt).toContain("Bristol, UK");
+    expect(
+      prompt.endsWith(
+        "EDIT ONLY THE GROUND, LAWN, AND PLANTS OF THIS EXACT PHOTOGRAPH—keep the exact house walls, windows, doors, roof, fences, camera angle, zoom level, and framing 100% identical to the input photo; do not zoom out, move walls, or add sky.",
+      ),
+    ).toBe(true);
   });
 
   it("avoids zoom-out wording across all style presets", () => {
@@ -62,19 +68,38 @@ describe("Garden prompt & ZeroGPU queue handling", () => {
     }
   });
 
-  it("wraps custom prompts inside the strict framing template", () => {
+  it("wraps custom prompts inside the strict structural-lock template", () => {
     const prompt = buildGardenPrompt("Modern Minimalist", "Leeds, UK", "with slate gravel edging");
+    expect(
+      prompt.startsWith("EDIT ONLY THE GROUND, LAWN, AND PLANTS OF THIS EXACT PHOTOGRAPH."),
+    ).toBe(true);
     expect(prompt).toContain("(with slate gravel edging)");
-    expect(prompt).toContain("Strictly keep the exact same close-up camera framing");
+    expect(prompt).toContain(
+      "only to the garden beds, lawn, and patio surfaces within the existing frame.",
+    );
+    expect(prompt.endsWith("do not zoom out, move walls, or add sky.")).toBe(true);
   });
 
-  it("sets FLUX.1-Kontext-dev guidance_scale to 2.0", () => {
-    expect(FLUX_GUIDANCE_SCALE).toBe(2.0);
+  it("locks FLUX.1-Kontext-dev guidance_scale to 1.8", () => {
+    expect(FLUX_GUIDANCE_SCALE).toBe(1.8);
   });
 
   it("detects Hugging Face queue and rate-limit errors", () => {
     expect(isQueueOrRateLimitError(new Error("429 Too Many Requests"))).toBe(true);
     expect(isQueueOrRateLimitError(new Error("ZeroGPU queue is full"))).toBe(true);
     expect(isQueueOrRateLimitError(new Error("Network offline"))).toBe(false);
+  });
+
+  it("configures 2 silent retries with 6-second delay and friendly high-demand copy", () => {
+    expect(MAX_QUEUE_RETRIES).toBe(2);
+    expect(QUEUE_RETRY_DELAY_MS).toBe(6000);
+    expect(QUEUE_BUSY_MESSAGE).toBe(
+      "Our garden design studio is experiencing high demand right now. Please tap below to try again.",
+    );
+    expect(QUEUE_BUSY_MESSAGE.toLowerCase()).not.toContain("queue is busy");
+
+    const error = new HighDemandError();
+    expect(error.message).toBe(QUEUE_BUSY_MESSAGE);
+    expect(isQueueOrRateLimitError(error)).toBe(true);
   });
 });

@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MobileOrientationBanner } from "@/components/MobileOrientationBanner";
 import { OfflineIndicator, PWAInstallButton } from "@/components/PWAInstallButton";
-import { generateGardenDesignInBrowser } from "@/lib/fluxClient";
+import {
+  HighDemandError,
+  QUEUE_BUSY_MESSAGE,
+  generateGardenDesignInBrowser,
+  isQueueOrRateLimitError,
+} from "@/lib/fluxClient";
 import { resizeGardenPhoto, type GardenStyleName } from "@/lib/gardenDesign";
 import {
   defaultGardenObjects,
@@ -116,6 +121,8 @@ export function GardenStudio() {
   const [savedDesigns, setSavedDesigns] = useState<SavedGardenDesign[]>([]);
   const [presetsLoaded, setPresetsLoaded] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<"idle" | "updating" | "updated">("idle");
+  const [showRetryButton, setShowRetryButton] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
 
   const editorRef = useRef<HTMLElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -161,8 +168,17 @@ export function GardenStudio() {
     });
   }, [presetsLoaded, selectedStyle, location, gardenObjects]);
 
+  // Count down cooldown timer between back-to-back ZeroGPU design requests.
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setTimeout(() => {
+      setCooldownSeconds((previous) => Math.max(0, previous - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldownSeconds]);
+
   async function handleDesignMyGarden() {
-    if (designing) return;
+    if (designing || cooldownSeconds > 0) return;
     if (!photo) {
       setMessageIsError(true);
       setMessage("Please upload a photograph of your garden first.");
@@ -177,6 +193,7 @@ export function GardenStudio() {
     setDesigning(true);
     setMessage("");
     setMessageIsError(false);
+    setShowRetryButton(false);
 
     let step = 0;
     setDesignProgress(designProgressSteps[0] ?? "");
@@ -229,17 +246,20 @@ export function GardenStudio() {
       setMessage(
         `Your ${selectedStyle} garden design is ready in the Garden Design Editor above and saved to this browser.`,
       );
+      setCooldownSeconds(10);
       window.setTimeout(
         () => editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
         50,
       );
     } catch (error) {
       setMessageIsError(true);
-      setMessage(
-        error instanceof Error && error.message
-          ? error.message
-          : "Queue is busy, please try again in a moment",
-      );
+      if (error instanceof HighDemandError || isQueueOrRateLimitError(error)) {
+        setMessage(QUEUE_BUSY_MESSAGE);
+        setShowRetryButton(true);
+      } else {
+        setMessage(error instanceof Error && error.message ? error.message : QUEUE_BUSY_MESSAGE);
+        setShowRetryButton(false);
+      }
     } finally {
       window.clearInterval(timer);
       setDesignProgress("");
@@ -1498,7 +1518,7 @@ export function GardenStudio() {
             <button
               type="button"
               onClick={() => void handleDesignMyGarden()}
-              disabled={designing}
+              disabled={designing || cooldownSeconds > 0}
               style={{
                 background: "#d8e5c9",
                 color: "#294331",
@@ -1507,11 +1527,15 @@ export function GardenStudio() {
                 borderRadius: 30,
                 fontSize: 16,
                 fontWeight: 700,
-                cursor: designing ? "wait" : "pointer",
-                opacity: designing ? 0.75 : 1,
+                cursor: designing ? "wait" : cooldownSeconds > 0 ? "not-allowed" : "pointer",
+                opacity: designing || cooldownSeconds > 0 ? 0.75 : 1,
               }}
             >
-              {designing ? "Designing your garden…" : "Design My Garden"}
+              {designing
+                ? "Designing your garden…"
+                : cooldownSeconds > 0
+                  ? `Ready for next design in ${cooldownSeconds}s...`
+                  : "Design My Garden"}
             </button>
             {designing && (
               <div
@@ -1526,28 +1550,74 @@ export function GardenStudio() {
                   marginInline: "auto",
                 }}
               >
-                <div style={{ fontWeight: 600 }}>{designProgress}</div>
+                <div
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    fontWeight: 600,
+                  }}
+                >
+                  <svg
+                    className="garden-update-spinner"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" opacity="0.28" />
+                    <path d="M21 12a9 9 0 0 0-9-9" />
+                  </svg>
+                  <span>{designProgress}</span>
+                </div>
                 <div style={{ fontSize: 13, color: "#d8e5c9", marginTop: 4 }}>
                   Generation takes 15–45 seconds on free community GPUs. Please keep this page open.
                 </div>
               </div>
             )}
             {message && (
-              <p
+              <div
                 role={messageIsError ? "alert" : "status"}
                 style={{
                   marginTop: 18,
-                  padding: messageIsError ? "10px 14px" : undefined,
-                  borderRadius: messageIsError ? 10 : undefined,
-                  background: messageIsError ? "#fef2f2" : undefined,
-                  color: messageIsError ? "#7f1d1d" : "#e1eadc",
+                  padding: messageIsError ? "14px 18px" : undefined,
+                  borderRadius: messageIsError ? 12 : undefined,
+                  background: messageIsError ? "#f4f7f1" : undefined,
+                  color: messageIsError ? "#14331f" : "#e1eadc",
                   fontWeight: messageIsError ? 600 : 400,
                   maxWidth: 520,
                   marginInline: "auto",
+                  border: messageIsError ? "1px solid #cbd8c5" : undefined,
                 }}
               >
-                {message}
-              </p>
+                <p style={{ margin: 0 }}>{message}</p>
+                {showRetryButton && !designing && (
+                  <button
+                    type="button"
+                    disabled={cooldownSeconds > 0}
+                    onClick={() => void handleDesignMyGarden()}
+                    style={{
+                      marginTop: 12,
+                      background: "#14331f",
+                      color: "#ffffff",
+                      border: "none",
+                      borderRadius: 25,
+                      padding: "10px 24px",
+                      fontSize: 15,
+                      fontWeight: 700,
+                      cursor: cooldownSeconds > 0 ? "not-allowed" : "pointer",
+                      opacity: cooldownSeconds > 0 ? 0.75 : 1,
+                    }}
+                  >
+                    Try Again
+                  </button>
+                )}
+              </div>
             )}
           </section>
         </main>

@@ -181,3 +181,105 @@ describe("Update Results button visual feedback", () => {
     expect(button).toHaveTextContent("Update Results");
   });
 });
+
+describe("High demand friendly message and Try Again button", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows the friendly high-demand message and Try Again button when retries are exhausted", async () => {
+    const gardenDesign = await import("@/lib/gardenDesign");
+    const fluxClient = await import("@/lib/fluxClient");
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-garden-photo");
+    vi.spyOn(gardenDesign, "resizeGardenPhoto").mockResolvedValue({
+      blob: new Blob(["img"], { type: "image/jpeg" }),
+      dataUrl: "data:image/jpeg;base64,orig",
+      width: 1024,
+      height: 768,
+    });
+    const genSpy = vi
+      .spyOn(fluxClient, "generateGardenDesignInBrowser")
+      .mockRejectedValue(new fluxClient.HighDemandError());
+
+    render(<GardenStudio />);
+
+    const file = new File(["fake-image"], "garden.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Upload Photo"), { target: { files: [file] } });
+    fireEvent.change(screen.getByPlaceholderText("Enter your town or city, e.g. Bristol, UK"), {
+      target: { value: "Bristol, UK" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Design My Garden" }));
+
+    expect(
+      await screen.findByText(
+        "Our garden design studio is experiencing high demand right now. Please tap below to try again.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/queue is busy/i)).not.toBeInTheDocument();
+
+    const retryButton = screen.getByRole("button", { name: "Try Again" });
+    expect(retryButton).toBeInTheDocument();
+    fireEvent.click(retryButton);
+
+    await vi.waitFor(() => {
+      expect(genSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("shows a 10-second cooldown timer on the Generate button after a design finishes", async () => {
+    const gardenDesign = await import("@/lib/gardenDesign");
+    const fluxClient = await import("@/lib/fluxClient");
+    const studioStorage = await import("@/lib/studioStorage");
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-garden-photo");
+    vi.spyOn(gardenDesign, "resizeGardenPhoto").mockResolvedValue({
+      blob: new Blob(["img"], { type: "image/jpeg" }),
+      dataUrl: "data:image/jpeg;base64,orig",
+      width: 1024,
+      height: 768,
+    });
+    vi.spyOn(fluxClient, "generateGardenDesignInBrowser").mockResolvedValue({
+      imageDataUrl: "data:image/jpeg;base64,result",
+    });
+    vi.spyOn(studioStorage, "saveGardenDesign").mockResolvedValue([]);
+    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+
+    render(<GardenStudio />);
+
+    const file = new File(["fake-image"], "garden.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Upload Photo"), { target: { files: [file] } });
+    fireEvent.change(screen.getByPlaceholderText("Enter your town or city, e.g. Bristol, UK"), {
+      target: { value: "Bristol, UK" },
+    });
+
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Design My Garden" }));
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const cooldownButton = screen.getByRole("button", {
+        name: "Ready for next design in 10s...",
+      });
+      expect(cooldownButton).toBeDisabled();
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.getByRole("button", { name: "Ready for next design in 9s..." })).toBeDisabled();
+
+      for (let i = 0; i < 9; i += 1) {
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+      }
+      expect(screen.getByRole("button", { name: "Design My Garden" })).toBeEnabled();
+    } finally {
+      HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+      vi.useRealTimers();
+    }
+  });
+});

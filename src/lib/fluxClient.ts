@@ -3,8 +3,18 @@ import { buildGardenPrompt, type GardenStyleName } from "./gardenDesign";
 export const GRADIO_CLIENT_CDN_URL =
   "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 export const FLUX_KONTEXT_SPACE = "black-forest-labs/FLUX.1-Kontext-dev";
-export const FLUX_GUIDANCE_SCALE = 2.0;
-export const QUEUE_BUSY_MESSAGE = "Queue is busy, please try again in a moment";
+export const FLUX_GUIDANCE_SCALE = 1.8;
+export const MAX_QUEUE_RETRIES = 2;
+export const QUEUE_RETRY_DELAY_MS = 6000;
+export const QUEUE_BUSY_MESSAGE =
+  "Our garden design studio is experiencing high demand right now. Please tap below to try again.";
+
+export class HighDemandError extends Error {
+  constructor(message = QUEUE_BUSY_MESSAGE) {
+    super(message);
+    this.name = "HighDemandError";
+  }
+}
 
 interface GradioFileOutput {
   url?: unknown;
@@ -91,6 +101,12 @@ async function persistRemoteImageAsDataUrl(url: string): Promise<string> {
   return url;
 }
 
+function waitMs(durationMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    globalThis.setTimeout(resolve, durationMs);
+  });
+}
+
 export function isQueueOrRateLimitError(error: unknown): boolean {
   const raw =
     error instanceof Error
@@ -112,7 +128,8 @@ export function isQueueOrRateLimitError(error: unknown): boolean {
     text.includes("capacity") ||
     text.includes("zerogpu") ||
     text.includes("timeout") ||
-    text.includes("full")
+    text.includes("full") ||
+    text.includes("high demand")
   );
 }
 
@@ -120,33 +137,49 @@ export async function generateGardenDesignInBrowser(input: {
   imageBlob: Blob;
   style: GardenStyleName;
   location: string;
+  customPrompt?: string;
 }): Promise<{ imageDataUrl: string }> {
-  const prompt = buildGardenPrompt(input.style, input.location);
+  const prompt = buildGardenPrompt(input.style, input.location, input.customPrompt);
   const inputFile = new File([input.imageBlob], "garden.jpg", { type: "image/jpeg" });
 
-  let result: GradioPredictResponse;
-  try {
-    const client = await getFluxClient();
-    result = await client.predict("/infer", {
-      input_image: inputFile,
-      prompt,
-      seed: 0,
-      randomize_seed: true,
-      guidance_scale: FLUX_GUIDANCE_SCALE,
-      steps: 20,
-    });
-  } catch (error) {
-    if (isQueueOrRateLimitError(error)) {
-      throw new Error(QUEUE_BUSY_MESSAGE);
+  let imageUrl: string | null = null;
+
+  for (let attempt = 0; attempt <= MAX_QUEUE_RETRIES; attempt += 1) {
+    let shouldRetry = false;
+
+    try {
+      const client = await getFluxClient();
+      const result = await client.predict("/infer", {
+        input_image: inputFile,
+        prompt,
+        seed: 0,
+        randomize_seed: true,
+        guidance_scale: FLUX_GUIDANCE_SCALE,
+        steps: 20,
+      });
+
+      imageUrl = extractImageUrl(result);
+      if (imageUrl) {
+        break;
+      }
+      shouldRetry = true;
+    } catch (error) {
+      if (isQueueOrRateLimitError(error)) {
+        shouldRetry = true;
+      } else {
+        throw new Error(
+          "Could not reach the free community GPU service. Please check your connection and try again.",
+        );
+      }
     }
-    throw new Error(
-      "Could not reach the free community GPU service. Please check your connection and try again.",
-    );
+
+    if (shouldRetry && attempt < MAX_QUEUE_RETRIES) {
+      await waitMs(QUEUE_RETRY_DELAY_MS);
+    }
   }
 
-  const imageUrl = extractImageUrl(result);
   if (!imageUrl) {
-    throw new Error(QUEUE_BUSY_MESSAGE);
+    throw new HighDemandError(QUEUE_BUSY_MESSAGE);
   }
 
   const imageDataUrl = await persistRemoteImageAsDataUrl(imageUrl);

@@ -89,17 +89,12 @@ export function buildGardenPrompt(
   customPrompt?: string,
 ): string {
   const safeLocation = cleanLocation(location);
-  const selectedStyle = customPrompt?.trim()
+  const styleAndCustomPrompt = customPrompt?.trim()
     ? `${style} garden featuring ${STYLE_BRIEFS[style]} (${customPrompt.trim()})`
     : `${style} garden featuring ${STYLE_BRIEFS[style]}`;
+  const locationClause = safeLocation ? ` Use plants suited to ${safeLocation}.` : "";
 
-  const prompt = `Strictly keep the exact same close-up camera framing, zoom level, and crop as the original photo—do not zoom out, pull back, or add sky, roofs, or upper building structures. Keep the exact red-brick conservatory walls, white uPVC windows/doors, dark wooden fence, and concrete gravel board completely unchanged in their exact pixel positions. Only transform the ground surfaces (lawn, soil/bark beds, and patio slabs) into ${selectedStyle}, adding appropriately scaled plants, planters, and paving textures that fit naturally within the existing frame.`;
-
-  if (safeLocation) {
-    return `${prompt} Use plants suited to ${safeLocation}.`;
-  }
-
-  return prompt;
+  return `EDIT ONLY THE GROUND, LAWN, AND PLANTS OF THIS EXACT PHOTOGRAPH. Keep the exact house walls, windows, doors, roof, fences, camera angle, zoom level, and framing 100% identical to the input photo—do not zoom out, move walls, or add sky. Apply ${styleAndCustomPrompt} only to the garden beds, lawn, and patio surfaces within the existing frame.${locationClause} EDIT ONLY THE GROUND, LAWN, AND PLANTS OF THIS EXACT PHOTOGRAPH—keep the exact house walls, windows, doors, roof, fences, camera angle, zoom level, and framing 100% identical to the input photo; do not zoom out, move walls, or add sky.`;
 }
 
 /**
