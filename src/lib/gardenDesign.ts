@@ -27,17 +27,17 @@ export interface PreparedGardenPhoto {
 
 const STYLE_BRIEFS: Record<GardenStyleName, string> = {
   "English Cottage":
-    "Deep, generous mixed borders overflowing with colourful perennials (roses, foxgloves, delphiniums, lavender, geraniums), informal curving bed edges, a small tree or two, climbers softening boundaries, a weathered wooden bench and natural stone or brick paths.",
+    "low curving borders overflowing with colourful perennials (roses, foxgloves, lavender, geraniums), compact flowering shrubs, terracotta pots, and natural stone or brick paving slabs",
   "Modern Minimalist":
-    "Crisp geometric layout, large-format pale paving, a neat rectangular lawn, restrained planting in blocks (clipped box or yew balls, ornamental grasses, a multi-stem specimen tree), raised rendered or corten planters and sleek contemporary seating.",
+    "crisp geometric large-format pale paving slabs, a neat rectangular lawn, clipped low boxwood balls, ornamental grasses, sleek low ground-level planters, and clean stone edging",
   "Japanese Zen":
-    "Calm, balanced composition with a Japanese maple, cloud-pruned evergreens, bamboo, moss and ferns, raked gravel areas, natural boulders, stepping stones, a stone lantern and a simple wooden bench.",
+    "raked pale gravel, low mossy mounds, ferns, compact sculpted evergreen shrubs, natural boulders, flat stepping stones, a low stone lantern, and ceramic ground planters",
   Mediterranean:
-    "Warm gravel and terracotta-toned paving, an olive tree, lavender, rosemary, santolina and agapanthus, large terracotta pots, a slender cypress, and a relaxed dining or lounging area.",
+    "terracotta planters with lavender and herbs, warm sandstone paving, golden gravel, rosemary, santolina, agapanthus, and compact Mediterranean shrubs",
   "Wildlife Garden":
-    "Naturalistic planting with a wildflower meadow area, native shrubs and a small native tree, pollinator-friendly perennials, a small wildlife pond or bird bath, a log pile, bird boxes and mown grass paths.",
+    "low wildflower meadow strips, pollinator-friendly perennials, compact native shrubs, a small ground-level bird bath, a neat log pile, bark-mulched beds, and mown grass edging",
   "Low Maintenance":
-    "Simple, tidy layout with hard-wearing paving and gravel, evergreen structural shrubs, ornamental grasses and ground cover in mulched beds, a small easy lawn or none, a few large planters and a comfortable seating area.",
+    "hard-wearing paving slabs and neat decorative gravel, low evergreen structural shrubs, ornamental grasses and ground cover in bark-mulched beds, and large ground-level planters",
 };
 
 /**
@@ -90,21 +90,16 @@ export function buildGardenPrompt(
 ): string {
   const safeLocation = cleanLocation(location);
   const selectedStyle = customPrompt?.trim()
-    ? `${style} garden (${customPrompt.trim()})`
-    : `${style} garden`;
+    ? `${style} garden featuring ${STYLE_BRIEFS[style]} (${customPrompt.trim()})`
+    : `${style} garden featuring ${STYLE_BRIEFS[style]}`;
 
-  const parts = [
-    `Edit only the garden area of this exact photograph to create a ${selectedStyle}.`,
-    "Strictly preserve the exact house building, brickwork, windows, doors, roof, boundary fences, brick walls, sheds, and exact camera perspective without altering or moving any structures.",
-    "Photorealistic UK architectural garden photography, natural daylight.",
-    `Update only the garden planting, lawn, and hardscaping: ${STYLE_BRIEFS[style]}`,
-  ];
+  const prompt = `Strictly keep the exact same close-up camera framing, zoom level, and crop as the original photo—do not zoom out, pull back, or add sky, roofs, or upper building structures. Keep the exact red-brick conservatory walls, white uPVC windows/doors, dark wooden fence, and concrete gravel board completely unchanged in their exact pixel positions. Only transform the ground surfaces (lawn, soil/bark beds, and patio slabs) into ${selectedStyle}, adding appropriately scaled plants, planters, and paving textures that fit naturally within the existing frame.`;
 
   if (safeLocation) {
-    parts.push(`Use plants suited to ${safeLocation}.`);
+    return `${prompt} Use plants suited to ${safeLocation}.`;
   }
 
-  return parts.join(" ");
+  return prompt;
 }
 
 /**

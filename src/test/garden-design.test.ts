@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  GARDEN_STYLE_NAMES,
   MAX_DESIGN_DIMENSION,
   buildGardenPrompt,
   designSizeFor,
@@ -29,26 +30,42 @@ describe("Browser-side 1024px image resizing", () => {
 });
 
 describe("Garden prompt & ZeroGPU queue handling", () => {
-  it("wraps style presets with strict structural-lock preservation instructions", () => {
-    const prompt = buildGardenPrompt("English Cottage", "Bristol, UK");
+  it("uses the strict close-up framing and surface-only preservation template", () => {
+    const prompt = buildGardenPrompt("Mediterranean", "Bristol, UK");
     expect(prompt).toContain(
-      "Edit only the garden area of this exact photograph to create a English Cottage garden.",
+      "Strictly keep the exact same close-up camera framing, zoom level, and crop as the original photo—do not zoom out, pull back, or add sky, roofs, or upper building structures.",
     );
     expect(prompt).toContain(
-      "Strictly preserve the exact house building, brickwork, windows, doors, roof, boundary fences, brick walls, sheds, and exact camera perspective without altering or moving any structures.",
+      "Keep the exact red-brick conservatory walls, white uPVC windows/doors, dark wooden fence, and concrete gravel board completely unchanged in their exact pixel positions.",
     );
     expect(prompt).toContain(
-      "Photorealistic UK architectural garden photography, natural daylight.",
+      "Only transform the ground surfaces (lawn, soil/bark beds, and patio slabs) into Mediterranean garden featuring terracotta planters with lavender and herbs, warm sandstone paving, golden gravel, rosemary, santolina, agapanthus, and compact Mediterranean shrubs, adding appropriately scaled plants, planters, and paving textures that fit naturally within the existing frame.",
     );
     expect(prompt).toContain("Bristol, UK");
   });
 
-  it("wraps custom prompts inside the structural-lock prompt wrapper", () => {
-    const prompt = buildGardenPrompt("Modern Minimalist", "Leeds, UK", "with a cedar pergola");
-    expect(prompt).toContain(
-      "Edit only the garden area of this exact photograph to create a Modern Minimalist garden (with a cedar pergola).",
-    );
-    expect(prompt).toContain("Strictly preserve the exact house building");
+  it("avoids zoom-out wording across all style presets", () => {
+    const bannedTerms = [
+      /\bpergola\b/i,
+      /\btree\b/i,
+      /\btrees\b/i,
+      /\bcourtyard\b/i,
+      /\bbamboo\b/i,
+      /\bcypress\b/i,
+      /\bmaple\b/i,
+    ];
+    for (const style of GARDEN_STYLE_NAMES) {
+      const prompt = buildGardenPrompt(style, "");
+      for (const term of bannedTerms) {
+        expect(prompt).not.toMatch(term);
+      }
+    }
+  });
+
+  it("wraps custom prompts inside the strict framing template", () => {
+    const prompt = buildGardenPrompt("Modern Minimalist", "Leeds, UK", "with slate gravel edging");
+    expect(prompt).toContain("(with slate gravel edging)");
+    expect(prompt).toContain("Strictly keep the exact same close-up camera framing");
   });
 
   it("sets FLUX.1-Kontext-dev guidance_scale to 2.0", () => {
