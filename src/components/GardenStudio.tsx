@@ -71,17 +71,15 @@ async function triggerClientDownload(imageSource: string, filename: string): Pro
   let href = imageSource;
   let objectUrlToRevoke: string | null = null;
 
-  if (!imageSource.startsWith("data:")) {
-    try {
-      const response = await fetch(imageSource);
-      if (response.ok) {
-        const blob = await response.blob();
-        objectUrlToRevoke = URL.createObjectURL(blob);
-        href = objectUrlToRevoke;
-      }
-    } catch {
-      // Fall back to direct URL if fetch is blocked.
+  try {
+    const response = await fetch(imageSource);
+    if (response.ok) {
+      const blob = await response.blob();
+      objectUrlToRevoke = URL.createObjectURL(blob);
+      href = objectUrlToRevoke;
     }
+  } catch {
+    // Fall back to direct URL if fetch is blocked or unavailable.
   }
 
   const link = document.createElement("a");
@@ -907,6 +905,7 @@ export function GardenStudio() {
                       alt={object.name}
                       draggable={false}
                       onError={handleImageError}
+                      className="garden-editor-object-img"
                       style={{
                         width: object.size,
                         height: object.size,
@@ -944,7 +943,11 @@ export function GardenStudio() {
                   <p style={{ color: "#778477", fontSize: 13 }}>
                     {savedDesigns.length === 0
                       ? "Your generated garden redesigns are saved automatically in this browser."
-                      : `${savedDesigns.length} design${savedDesigns.length === 1 ? "" : "s"} saved locally in your browser`}
+                      : `${savedDesigns.length} design${savedDesigns.length === 1 ? "" : "s"} saved locally in your browser`}{" "}
+                    <span>
+                      (Saved locally on this device — download your favorites to keep them
+                      permanently).
+                    </span>
                   </p>
                 </div>
 
@@ -1010,25 +1013,14 @@ export function GardenStudio() {
                           {item.location} · {formatSavedDate(item.createdAt)}
                         </div>
                       </div>
-                      <div style={{ display: "flex", gap: 6, marginTop: "auto" }}>
-                        <button
-                          type="button"
-                          onClick={() => handleLoadSavedDesign(item)}
-                          style={{
-                            flex: 1,
-                            background: "#294331",
-                            color: "#ffffff",
-                            border: "none",
-                            borderRadius: 6,
-                            padding: "7px 10px",
-                            fontSize: 13,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          Open
-                        </button>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 6,
+                          marginTop: "auto",
+                        }}
+                      >
                         <button
                           type="button"
                           onClick={() =>
@@ -1038,37 +1030,77 @@ export function GardenStudio() {
                             )
                           }
                           style={{
-                            background: "#edf3e9",
-                            color: "#294331",
-                            border: "1px solid #cbd8c5",
-                            borderRadius: 6,
-                            padding: "7px 10px",
+                            width: "100%",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: 6,
+                            background: "#14331f",
+                            color: "#ffffff",
+                            border: "1px solid #14331f",
+                            borderRadius: 8,
+                            padding: "9px 12px",
                             fontSize: 13,
                             fontWeight: 600,
                             cursor: "pointer",
                             whiteSpace: "nowrap",
                           }}
                         >
-                          Save
+                          <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                          </svg>
+                          Download Image
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteSavedDesign(item.id)}
-                          aria-label={`Delete ${item.style} design`}
-                          style={{
-                            background: "transparent",
-                            color: "#a94442",
-                            border: "1px solid #e1e6dc",
-                            borderRadius: 6,
-                            padding: "7px 10px",
-                            fontSize: 13,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          Delete
-                        </button>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button
+                            type="button"
+                            onClick={() => handleLoadSavedDesign(item)}
+                            style={{
+                              flex: 1,
+                              background: "#edf3e9",
+                              color: "#294331",
+                              border: "1px solid #cbd8c5",
+                              borderRadius: 6,
+                              padding: "7px 10px",
+                              fontSize: 13,
+                              fontWeight: 600,
+                              cursor: "pointer",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            Open
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteSavedDesign(item.id)}
+                            aria-label={`Delete ${item.style} design`}
+                            style={{
+                              background: "transparent",
+                              color: "#a94442",
+                              border: "1px solid #e1e6dc",
+                              borderRadius: 6,
+                              padding: "7px 10px",
+                              fontSize: 13,
+                              fontWeight: 600,
+                              cursor: "pointer",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}

@@ -321,12 +321,16 @@
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
+  .garden-studio-frame {
+    border-inline: none;
+  }
+
   .garden-studio-main {
-    padding: 14px 6px 32px;
+    padding: 12px 4px 28px;
   }
 
   .garden-card-section {
-    padding: 14px 8px;
+    padding: 14px 6px;
     border-radius: 14px;
   }
 
@@ -338,17 +342,30 @@
   }
 
   .garden-editor-workspace {
-    width: fit-content;
+    width: 100%;
     max-width: 100%;
+    min-height: 58vh;
+    max-height: 70vh;
+    aspect-ratio: auto;
     margin: 12px auto;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f2f4ee;
   }
 
   .garden-editor-image {
-    width: auto;
-    max-width: 100%;
-    max-height: 65vh;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 58vh;
+    max-height: 70vh;
+    object-fit: cover;
+    object-position: center;
     display: block;
-    border-radius: 8px;
+    border-radius: 10px;
+  }
+
+  .garden-editor-object-img {
+    max-width: 28vw;
+    max-height: 28vw;
   }
 }

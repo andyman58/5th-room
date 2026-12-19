@@ -102,3 +102,43 @@ describe("Garden photo upload and camera capture controls", () => {
     expect(takePhotoInput).toHaveAttribute("capture", "environment");
   });
 });
+
+describe("Saved designs local notice and download button", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows the local storage helper note and a Download Image button on saved redesign cards", async () => {
+    const studioStorage = await import("@/lib/studioStorage");
+    vi.spyOn(studioStorage, "listSavedDesigns").mockResolvedValue([
+      {
+        id: "design-1",
+        createdAt: Date.now(),
+        style: "English Cottage",
+        location: "Bristol, UK",
+        originalImage: "data:image/jpeg;base64,orig",
+        designImage: "data:image/jpeg;base64,design",
+        width: 1024,
+        height: 768,
+      },
+    ]);
+
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    render(<GardenStudio />);
+
+    expect(
+      screen.getByText(
+        "(Saved locally on this device — download your favorites to keep them permanently).",
+      ),
+    ).toBeInTheDocument();
+
+    const downloadButton = await screen.findByRole("button", { name: "Download Image" });
+    expect(downloadButton).toBeInTheDocument();
+
+    fireEvent.click(downloadButton);
+    await vi.waitFor(() => {
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+});
