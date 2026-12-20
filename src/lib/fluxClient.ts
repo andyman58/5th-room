@@ -3,7 +3,7 @@ import { buildGardenPrompt, type GardenStyleName } from "./gardenDesign";
 export const GRADIO_CLIENT_CDN_URL =
   "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 export const FLUX_KONTEXT_SPACE = "black-forest-labs/FLUX.1-Kontext-dev";
-export const FLUX_GUIDANCE_SCALE = 1.8;
+export const FLUX_GUIDANCE_SCALE = 1.4;
 export const MAX_QUEUE_RETRIES = 2;
 export const QUEUE_RETRY_DELAY_MS = 6000;
 export const QUEUE_BUSY_MESSAGE =
@@ -186,14 +186,25 @@ export function isQueueOrRateLimitError(error: unknown): boolean {
   );
 }
 
+export function roundToMultipleOf16(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) {
+    return 1024;
+  }
+  return Math.max(16, Math.min(1024, Math.round(value / 16) * 16));
+}
+
 export async function generateGardenDesignInBrowser(input: {
   imageBlob: Blob;
+  width: number;
+  height: number;
   style: GardenStyleName;
   location: string;
   customPrompt?: string;
 }): Promise<{ imageDataUrl: string }> {
   const prompt = buildGardenPrompt(input.style, input.location, input.customPrompt);
   const inputFile = new File([input.imageBlob], "garden.jpg", { type: "image/jpeg" });
+  const width = roundToMultipleOf16(input.width);
+  const height = roundToMultipleOf16(input.height);
 
   let imageUrl: string | null = null;
 
@@ -205,6 +216,8 @@ export async function generateGardenDesignInBrowser(input: {
       const result = await client.predict("/infer", {
         input_image: inputFile,
         prompt,
+        width,
+        height,
         seed: 0,
         randomize_seed: true,
         guidance_scale: FLUX_GUIDANCE_SCALE,

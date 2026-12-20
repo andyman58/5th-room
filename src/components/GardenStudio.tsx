@@ -217,6 +217,8 @@ export function GardenStudio() {
       const cleanCity = location.trim();
       const result = await generateGardenDesignInBrowser({
         imageBlob: prepared.blob,
+        width: prepared.width,
+        height: prepared.height,
         style: selectedStyle,
         location: cleanCity,
       });

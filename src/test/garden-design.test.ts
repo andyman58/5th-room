@@ -16,6 +16,7 @@ import {
   getFluxConnectOptions,
   getHuggingFaceToken,
   isQueueOrRateLimitError,
+  roundToMultipleOf16,
 } from "@/lib/fluxClient";
 
 describe("Browser-side 1024px image resizing", () => {
@@ -82,8 +83,14 @@ describe("Garden prompt & ZeroGPU queue handling", () => {
     expect(prompt.endsWith("do not zoom out, move walls, or add sky.")).toBe(true);
   });
 
-  it("locks FLUX.1-Kontext-dev guidance_scale to 1.8", () => {
-    expect(FLUX_GUIDANCE_SCALE).toBe(1.8);
+  it("locks FLUX.1-Kontext-dev guidance_scale to 1.4 and rounds dimensions to multiples of 16", () => {
+    expect(FLUX_GUIDANCE_SCALE).toBe(1.4);
+    expect(roundToMultipleOf16(1024)).toBe(1024);
+    expect(roundToMultipleOf16(768)).toBe(768);
+    expect(roundToMultipleOf16(600)).toBe(608);
+    expect(roundToMultipleOf16(580)).toBe(576);
+    expect(roundToMultipleOf16(10)).toBe(16);
+    expect(roundToMultipleOf16(1200)).toBe(1024);
   });
 
   it("detects Hugging Face queue and rate-limit errors", () => {
