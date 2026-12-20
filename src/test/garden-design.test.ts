@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   GARDEN_STYLE_NAMES,
@@ -13,6 +13,8 @@ import {
   MAX_QUEUE_RETRIES,
   QUEUE_BUSY_MESSAGE,
   QUEUE_RETRY_DELAY_MS,
+  getFluxConnectOptions,
+  getHuggingFaceToken,
   isQueueOrRateLimitError,
 } from "@/lib/fluxClient";
 
@@ -101,5 +103,24 @@ describe("Garden prompt & ZeroGPU queue handling", () => {
     const error = new HighDemandError();
     expect(error.message).toBe(QUEUE_BUSY_MESSAGE);
     expect(isQueueOrRateLimitError(error)).toBe(true);
+  });
+
+  it("passes hf_token when configured and falls back cleanly to anonymous when unset or empty", () => {
+    expect(getFluxConnectOptions(undefined)).toBeUndefined();
+    expect(getFluxConnectOptions("")).toBeUndefined();
+    expect(getFluxConnectOptions("   ")).toBeUndefined();
+    expect(getFluxConnectOptions("  hf_test_token  ")).toEqual({ hf_token: "hf_test_token" });
+
+    vi.stubEnv("VITE_HF_TOKEN", "");
+    vi.stubEnv("HF_TOKEN", "");
+    expect(getHuggingFaceToken()).toBeUndefined();
+
+    vi.stubEnv("HF_TOKEN", "hf_server_example");
+    expect(getHuggingFaceToken()).toBe("hf_server_example");
+
+    vi.stubEnv("VITE_HF_TOKEN", "hf_vite_example");
+    expect(getHuggingFaceToken()).toBe("hf_vite_example");
+
+    vi.unstubAllEnvs();
   });
 });

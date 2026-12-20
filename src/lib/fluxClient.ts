@@ -29,24 +29,72 @@ interface GradioClientInstance {
   predict: (endpoint: string, params: Record<string, unknown>) => Promise<GradioPredictResponse>;
 }
 
+interface GradioClientConnectOptions {
+  hf_token?: string;
+}
+
 interface GradioClientModule {
   Client: {
-    connect: (space: string) => Promise<GradioClientInstance>;
+    connect: (space: string, options?: GradioClientConnectOptions) => Promise<GradioClientInstance>;
   };
 }
 
 let cachedClientPromise: Promise<GradioClientInstance> | null = null;
+let cachedClientToken: string | undefined;
+
+export function getHuggingFaceToken(): string | undefined {
+  const viteToken =
+    typeof import.meta !== "undefined" && import.meta.env
+      ? import.meta.env["VITE_HF_TOKEN"]
+      : undefined;
+  const nodeProcess = (globalThis as { process?: { env?: Record<string, string | undefined> } })
+    .process;
+  const serverToken = nodeProcess?.env?.["HF_TOKEN"];
+
+  const raw =
+    typeof viteToken === "string" && viteToken.trim()
+      ? viteToken
+      : typeof serverToken === "string" && serverToken.trim()
+        ? serverToken
+        : undefined;
+
+  return raw?.trim() || undefined;
+}
+
+export function getFluxConnectOptions(token?: string): GradioClientConnectOptions | undefined {
+  const trimmed = token?.trim();
+  return trimmed ? { hf_token: trimmed } : undefined;
+}
+
+function isHuggingFaceUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return (
+      host === "huggingface.co" || host.endsWith(".huggingface.co") || host.endsWith(".hf.space")
+    );
+  } catch {
+    return false;
+  }
+}
 
 async function getFluxClient(): Promise<GradioClientInstance> {
-  if (!cachedClientPromise) {
+  const token = getHuggingFaceToken();
+
+  if (!cachedClientPromise || cachedClientToken !== token) {
+    cachedClientToken = token;
+    const connectOptions = getFluxConnectOptions(token);
+
     cachedClientPromise = (async () => {
       const mod = (await import(/* @vite-ignore */ GRADIO_CLIENT_CDN_URL)) as GradioClientModule;
       if (!mod?.Client?.connect) {
         throw new Error("Could not initialize Gradio browser client.");
       }
-      return mod.Client.connect(FLUX_KONTEXT_SPACE);
+      return connectOptions
+        ? mod.Client.connect(FLUX_KONTEXT_SPACE, connectOptions)
+        : mod.Client.connect(FLUX_KONTEXT_SPACE);
     })().catch((error) => {
       cachedClientPromise = null;
+      cachedClientToken = undefined;
       throw error;
     });
   }
@@ -89,7 +137,12 @@ async function persistRemoteImageAsDataUrl(url: string): Promise<string> {
   if (url.startsWith("data:")) return url;
 
   try {
-    const response = await fetch(url);
+    const token = getHuggingFaceToken();
+    const requestInit: RequestInit | undefined =
+      token && isHuggingFaceUrl(url)
+        ? { headers: { Authorization: `Bearer ${token}` } }
+        : undefined;
+    const response = requestInit ? await fetch(url, requestInit) : await fetch(url);
     if (response.ok) {
       const blob = await response.blob();
       return await blobToDataUrl(blob);
