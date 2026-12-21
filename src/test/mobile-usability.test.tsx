@@ -283,3 +283,59 @@ describe("High demand friendly message and Try Again button", () => {
     }
   });
 });
+
+describe("Reset / Start Over and clearing objects on new photo", () => {
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("clears previously placed garden objects automatically when a new garden photo is uploaded", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-garden-photo");
+    const { container } = render(<GardenStudio />);
+
+    const firstFile = new File(["garden-1"], "garden-1.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Upload Photo"), { target: { files: [firstFile] } });
+    await screen.findByAltText("Garden editing workspace");
+    expect(container.querySelectorAll(".garden-editor-object-img")).toHaveLength(0);
+
+    fireEvent.click(screen.getByTitle("Add Tree"));
+    expect(container.querySelectorAll(".garden-editor-object-img")).toHaveLength(1);
+
+    const secondFile = new File(["garden-2"], "garden-2.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Change Photo"), { target: { files: [secondFile] } });
+    expect(container.querySelectorAll(".garden-editor-object-img")).toHaveLength(0);
+  });
+
+  it("asks Are you sure before wiping photo, location, and placed objects", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:mock-garden-photo");
+    render(<GardenStudio />);
+
+    const locationInput = screen.getByPlaceholderText("Enter your town or city, e.g. Bristol, UK");
+    fireEvent.change(locationInput, { target: { value: "Bath, UK" } });
+
+    const file = new File(["garden"], "garden.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Upload Photo"), { target: { files: [file] } });
+    await screen.findByAltText("Your uploaded garden");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset / Start Over" }));
+    expect(screen.getByText("Are you sure?")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText("Are you sure?")).not.toBeInTheDocument();
+    expect(locationInput).toHaveValue("Bath, UK");
+    expect(screen.getByAltText("Your uploaded garden")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset / Start Over" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, Start Over" }));
+
+    expect(locationInput).toHaveValue("");
+    expect(screen.queryByAltText("Your uploaded garden")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Your session has been reset. Upload a garden photo to start fresh."),
+    ).toBeInTheDocument();
+    expect(window.localStorage.getItem("5th-room-garden-studio:presets:v1")).toContain(
+      '"gardenObjects":[]',
+    );
+  });
+});

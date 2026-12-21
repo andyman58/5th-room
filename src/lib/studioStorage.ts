@@ -74,6 +74,14 @@ export function saveStudioPresets(presets: StudioPresets): void {
   }
 }
 
+export function clearStudioPresets(): void {
+  try {
+    window.localStorage.removeItem(PRESETS_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors cleanly.
+  }
+}
+
 function openStudioDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {

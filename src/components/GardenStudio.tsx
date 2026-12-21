@@ -16,6 +16,7 @@ import {
 } from "@/lib/gardenLibrary";
 import {
   clearSavedDesigns,
+  clearStudioPresets,
   deleteSavedDesign,
   listSavedDesigns,
   loadStudioPresets,
@@ -123,6 +124,7 @@ export function GardenStudio() {
   const [updateStatus, setUpdateStatus] = useState<"idle" | "updating" | "updated">("idle");
   const [showRetryButton, setShowRetryButton] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   const editorRef = useRef<HTMLElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -344,9 +346,40 @@ export function GardenStudio() {
       setPhoto(nextUrl);
       setAiDesign(null);
       setShowOriginal(false);
+      setGardenObjects([]);
+      setUndoStack([]);
+      setDraggingId(null);
+      setDragStartObjects(null);
+      setShowRetryButton(false);
       setMessageIsError(false);
       setMessage("Garden photograph uploaded successfully.");
     }
+    event.target.value = "";
+  }
+
+  function handleStartOver() {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+    clearStudioPresets();
+    setPhoto(null);
+    setSelectedStyle("English Cottage");
+    setLocation("");
+    setLocationMessage("");
+    setLocationIsError(false);
+    setGardenObjects([]);
+    setUndoStack([]);
+    setDraggingId(null);
+    setDragStartObjects(null);
+    setActiveCategory("All");
+    setSearch("");
+    setAiDesign(null);
+    setShowOriginal(false);
+    setShowRetryButton(false);
+    setConfirmingReset(false);
+    setMessageIsError(false);
+    setMessage("Your session has been reset. Upload a garden photo to start fresh.");
   }
 
   function handleLoadSavedDesign(entry: SavedGardenDesign) {
@@ -1539,6 +1572,80 @@ export function GardenStudio() {
                   ? `Ready for next design in ${cooldownSeconds}s...`
                   : "Design My Garden"}
             </button>
+            <div style={{ marginTop: 14 }}>
+              {!confirmingReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingReset(true)}
+                  disabled={designing}
+                  style={{
+                    background: "transparent",
+                    color: "#e1eadc",
+                    border: "1px solid rgba(216, 229, 201, 0.55)",
+                    borderRadius: 30,
+                    padding: "10px 22px",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    cursor: designing ? "not-allowed" : "pointer",
+                    opacity: designing ? 0.55 : 1,
+                  }}
+                >
+                  Reset / Start Over
+                </button>
+              ) : (
+                <div
+                  role="group"
+                  aria-label="Confirm reset"
+                  style={{
+                    display: "inline-flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 10,
+                    padding: "10px 16px",
+                    borderRadius: 14,
+                    background: "rgba(255, 255, 255, 0.12)",
+                    border: "1px solid rgba(216, 229, 201, 0.45)",
+                    color: "#f7f6ef",
+                    fontSize: 14,
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>Are you sure?</span>
+                  <button
+                    type="button"
+                    onClick={handleStartOver}
+                    style={{
+                      background: "#b91c1c",
+                      color: "#ffffff",
+                      border: "none",
+                      borderRadius: 20,
+                      padding: "7px 16px",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Yes, Start Over
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingReset(false)}
+                    style={{
+                      background: "#edf3e9",
+                      color: "#14331f",
+                      border: "none",
+                      borderRadius: 20,
+                      padding: "7px 16px",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
             {designing && (
               <div
                 role="status"
