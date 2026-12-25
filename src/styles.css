@@ -387,3 +387,70 @@
     box-shadow 0.22s ease,
     opacity 0.2s ease;
 }
+
+.suite-switcher {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 12px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+
+.suite-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.suite-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 6px 14px;
+  white-space: nowrap;
+  text-decoration: none;
+  background-color: #f5f3ee;
+  color: #1f2421;
+  border: 1px solid #e5e8dc;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.suite-pill--active {
+  background-color: #1e3a29;
+  color: #ffffff;
+  border-color: #1e3a29;
+}
+
+.suite-pill--calculator:hover {
+  background-color: #f0fdfa;
+  border-color: #0f766e;
+}
+
+.suite-pill--sun-shade:hover {
+  background-color: #fffbeb;
+  border-color: #d97706;
+}
+
+.suite-pill--materials:hover {
+  background-color: #fff7ed;
+  border-color: #c2410c;
+}
+
+.suite-pill--plant-finder:hover {
+  background-color: #f7fee7;
+  border-color: #4d7c0f;
+}

@@ -29,5 +29,29 @@ describe("5th Room GardenStudio static application", () => {
     );
     expect(reportLink).toHaveAttribute("target", "_blank");
     expect(reportLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    const suiteNav = screen.getByRole("navigation", { name: "5th Room Suite" });
+    expect(suiteNav).toBeInTheDocument();
+
+    const designLink = screen.getByRole("link", { name: "Design" });
+    expect(designLink).toHaveAttribute("href", "https://5th-room.pages.dev");
+    expect(designLink).toHaveAttribute("aria-current", "page");
+
+    expect(screen.getByRole("link", { name: "Calculator" })).toHaveAttribute(
+      "href",
+      "https://5th-room-calculator.5th-room.workers.dev",
+    );
+    expect(screen.getByRole("link", { name: "Sun & Shade" })).toHaveAttribute(
+      "href",
+      "https://5th-room-sun-shade.5th-room.workers.dev",
+    );
+    expect(screen.getByRole("link", { name: "Materials" })).toHaveAttribute(
+      "href",
+      "https://5th-room-materials.5th-room.workers.dev",
+    );
+    expect(screen.getByRole("link", { name: "Plant Finder" })).toHaveAttribute(
+      "href",
+      "https://5th-room-plant-finder.5th-room.workers.dev",
+    );
   });
 });

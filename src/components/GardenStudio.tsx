@@ -591,6 +591,39 @@ export function GardenStudio() {
           >
             Your garden. Your vision.
           </div>
+          <nav aria-label="5th Room Suite" className="suite-switcher">
+            <a
+              href="https://5th-room.pages.dev"
+              className="suite-pill suite-pill--active"
+              aria-current="page"
+            >
+              Design
+            </a>
+            <a
+              href="https://5th-room-calculator.5th-room.workers.dev"
+              className="suite-pill suite-pill--calculator"
+            >
+              Calculator
+            </a>
+            <a
+              href="https://5th-room-sun-shade.5th-room.workers.dev"
+              className="suite-pill suite-pill--sun-shade"
+            >
+              Sun &amp; Shade
+            </a>
+            <a
+              href="https://5th-room-materials.5th-room.workers.dev"
+              className="suite-pill suite-pill--materials"
+            >
+              Materials
+            </a>
+            <a
+              href="https://5th-room-plant-finder.5th-room.workers.dev"
+              className="suite-pill suite-pill--plant-finder"
+            >
+              Plant Finder
+            </a>
+          </nav>
           <PWAInstallButton />
         </header>
 
