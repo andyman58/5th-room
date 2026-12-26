@@ -623,6 +623,12 @@ export function GardenStudio() {
             >
               Plant Finder
             </a>
+            <a
+              href="https://care-calendar.5th-room.workers.dev"
+              className="suite-pill suite-pill--care-calendar"
+            >
+              Care Calendar
+            </a>
           </nav>
           <PWAInstallButton />
         </header>

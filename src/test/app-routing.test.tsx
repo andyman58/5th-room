@@ -53,5 +53,9 @@ describe("5th Room GardenStudio static application", () => {
       "href",
       "https://plant-finder.5th-room.workers.dev",
     );
+    expect(screen.getByRole("link", { name: "Care Calendar" })).toHaveAttribute(
+      "href",
+      "https://care-calendar.5th-room.workers.dev",
+    );
   });
 });
