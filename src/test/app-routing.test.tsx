@@ -39,19 +39,19 @@ describe("5th Room GardenStudio static application", () => {
 
     expect(screen.getByRole("link", { name: "Calculator" })).toHaveAttribute(
       "href",
-      "https://5th-room-calculator.5th-room.workers.dev",
+      "https://calculator.5th-room.workers.dev",
     );
     expect(screen.getByRole("link", { name: "Sun & Shade" })).toHaveAttribute(
       "href",
-      "https://5th-room-sun-shade.5th-room.workers.dev",
+      "https://sun-shade.5th-room.workers.dev",
     );
     expect(screen.getByRole("link", { name: "Materials" })).toHaveAttribute(
       "href",
-      "https://5th-room-materials.5th-room.workers.dev",
+      "https://materials.5th-room.workers.dev",
     );
     expect(screen.getByRole("link", { name: "Plant Finder" })).toHaveAttribute(
       "href",
-      "https://5th-room-plant-finder.5th-room.workers.dev",
+      "https://plant-finder.5th-room.workers.dev",
     );
   });
 });

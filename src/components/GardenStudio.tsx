@@ -600,25 +600,25 @@ export function GardenStudio() {
               Design
             </a>
             <a
-              href="https://5th-room-calculator.5th-room.workers.dev"
+              href="https://calculator.5th-room.workers.dev"
               className="suite-pill suite-pill--calculator"
             >
               Calculator
             </a>
             <a
-              href="https://5th-room-sun-shade.5th-room.workers.dev"
+              href="https://sun-shade.5th-room.workers.dev"
               className="suite-pill suite-pill--sun-shade"
             >
               Sun &amp; Shade
             </a>
             <a
-              href="https://5th-room-materials.5th-room.workers.dev"
+              href="https://materials.5th-room.workers.dev"
               className="suite-pill suite-pill--materials"
             >
               Materials
             </a>
             <a
-              href="https://5th-room-plant-finder.5th-room.workers.dev"
+              href="https://plant-finder.5th-room.workers.dev"
               className="suite-pill suite-pill--plant-finder"
             >
               Plant Finder
