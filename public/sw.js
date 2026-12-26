@@ -1,4 +1,4 @@
-const CACHE_NAME = "5th-room-shell-v4";
+const CACHE_NAME = "5th-room-shell-v5";
 
 const APP_SHELL_ASSETS = [
   "./",
